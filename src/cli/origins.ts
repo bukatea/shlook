@@ -99,7 +99,11 @@ export async function withConnectionProfile(
           headers,
           redirect: "manual",
         });
-        if (!response.ok || !(await validHealth(response))) throw new Error();
+        if (!response.ok || !(await validHealth(response))) {
+          // Unread bodies can keep the process alive; inlined to avoid an import cycle with http.ts.
+          await response.body?.cancel().catch(() => undefined);
+          throw new Error();
+        }
         await saveNamedCredential(dependencies, selected!, profile.type, profile.url, token);
       } catch {
         throw new CliError(

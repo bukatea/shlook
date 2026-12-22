@@ -2,6 +2,12 @@ import { CliError, AuthenticatedRedirectError } from "./errors.ts";
 import { origin, origins } from "./origins.ts";
 import type { CliDependencies } from "./types.ts";
 
+// A body that is never read can keep its connection open, which can keep the CLI process
+// alive after it has written its result. Cancel any body the caller will not read.
+export async function discardBody(response: Response): Promise<void> {
+  await response.body?.cancel().catch(() => undefined);
+}
+
 function ownerHeaders(dependencies: CliDependencies): Headers {
   if (dependencies.backend === "native") {
     const name = dependencies.instanceName ?? "default";
@@ -78,21 +84,26 @@ export async function authenticatedFetch(
     redirect: "manual",
   });
   if (response.status >= 300 && response.status < 400) {
+    await discardBody(response);
     throw new AuthenticatedRedirectError(response.status, response.headers.get("location"));
   }
   return response;
 }
 
 export async function responseData(response: Response): Promise<unknown> {
-  if (!response.ok)
+  if (!response.ok) {
+    await discardBody(response);
     throw new CliError(
       "api_error",
       `API request failed with status ${response.status}`,
       response.status,
     );
+  }
   if (response.status === 204) return null;
   const type = response.headers.get("content-type") ?? "";
-  return type.includes("application/json") ? response.json() : { status: response.status };
+  if (type.includes("application/json")) return response.json();
+  await discardBody(response);
+  return { status: response.status };
 }
 
 export async function api(

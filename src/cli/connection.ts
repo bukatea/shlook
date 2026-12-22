@@ -5,7 +5,7 @@ import {
   type ConnectionCredential,
 } from "../cli-connection.ts";
 
-import { authenticatedFetch } from "./http.ts";
+import { authenticatedFetch, discardBody } from "./http.ts";
 import { AuthenticatedRedirectError, CliError } from "./errors.ts";
 import { defaultOrigins, origins } from "./origins.ts";
 import type { ConnectionTokenInput, ConnectionTokenPrompt, CliDependencies } from "./types.ts";
@@ -141,6 +141,7 @@ async function verifyConnectionHealth(response: Response): Promise<void> {
       .trim()
       .toLowerCase();
     if (response.status === 204 || contentType !== "application/json" || response.body === null) {
+      await discardBody(response);
       throw new Error("invalid health response");
     }
 
@@ -261,6 +262,7 @@ export async function connect(
     );
   }
   if (!response.ok) {
+    await discardBody(response);
     throw new CliError(
       "connection_verification_failed",
       `connection verification failed with status ${response.status}`,
@@ -378,12 +380,14 @@ export async function connectNamed(
   } catch {
     throw new CliError("connection_verification_failed", "connection verification failed");
   }
-  if (!response.ok)
+  if (!response.ok) {
+    await discardBody(response);
     throw new CliError(
       "connection_verification_failed",
       `connection verification failed with status ${response.status}`,
       response.status,
     );
+  }
   await verifyConnectionHealth(response);
   if (dependencies.saveProfileCredential === undefined)
     throw new CliError("connection_persistence_failed", "unable to save connection credential");
