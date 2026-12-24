@@ -2,7 +2,6 @@
 import { expect, test, vi } from "vitest";
 
 import { withConnectionProfile } from "./origins.ts";
-import { CliError } from "./errors.ts";
 import { harness } from "./test-harness.ts";
 
 // The interactive token check only runs on a TTY with no saved token, so the profile store is mocked.
@@ -12,9 +11,6 @@ vi.mock("./profiles.ts", async (importOriginal) => ({
     version: 1,
     instances: { home: { type: "native", url: "https://home.example" } },
   }),
-  resolveNamedToken: async () => {
-    throw new CliError("auth_required", "authentication required");
-  },
 }));
 
 test("the interactive token check cancels the health body when it fails", async () => {
