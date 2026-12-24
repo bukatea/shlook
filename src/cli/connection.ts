@@ -33,7 +33,7 @@ export function readConnectionToken(
 ): Promise<string> {
   const interactive = input.isTTY === true;
   // A stream that has never been read, such as a fresh process.stdin, reports isPaused() as false
-  // but is not flowing. Pause it afterwards so it cannot keep the process alive.
+  // but is not flowing. Pause it afterwards so a terminal cannot keep the process alive.
   const initiallyPaused = input.isPaused() || input.readableFlowing === null;
   const initiallyRaw = input.isRaw === true;
 
