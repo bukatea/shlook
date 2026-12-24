@@ -8,6 +8,7 @@ import {
   saveNamedCredential,
   type InstanceProfile,
 } from "./profiles.ts";
+import { discardBody } from "./response-body.ts";
 import type { CliDependencies } from "./types.ts";
 
 const connectionEnvironmentKeys = [
@@ -100,8 +101,7 @@ export async function withConnectionProfile(
           redirect: "manual",
         });
         if (!response.ok || !(await validHealth(response))) {
-          // Unread bodies can keep the process alive; inlined to avoid an import cycle with http.ts.
-          await response.body?.cancel().catch(() => undefined);
+          await discardBody(response);
           throw new Error();
         }
         await saveNamedCredential(dependencies, selected!, profile.type, profile.url, token);

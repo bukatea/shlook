@@ -1,6 +1,7 @@
 import { AuthenticatedRedirectError, CliError } from "../errors.ts";
-import { api, authenticatedFetch, discardBody } from "../http.ts";
+import { api, authenticatedFetch } from "../http.ts";
 import { privateOrigin } from "../origins.ts";
+import { discardBody } from "../response-body.ts";
 import type { CliDependencies } from "../types.ts";
 import { decodePath } from "../../worker/artifact-path.ts";
 

@@ -5,9 +5,10 @@ import {
   type ConnectionCredential,
 } from "../cli-connection.ts";
 
-import { authenticatedFetch, discardBody } from "./http.ts";
+import { authenticatedFetch } from "./http.ts";
 import { AuthenticatedRedirectError, CliError } from "./errors.ts";
 import { defaultOrigins, origins } from "./origins.ts";
+import { discardBody } from "./response-body.ts";
 import type { ConnectionTokenInput, ConnectionTokenPrompt, CliDependencies } from "./types.ts";
 import {
   effectiveTokenEnv,

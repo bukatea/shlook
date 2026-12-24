@@ -1,12 +1,7 @@
 import { CliError, AuthenticatedRedirectError } from "./errors.ts";
 import { origin, origins } from "./origins.ts";
+import { discardBody } from "./response-body.ts";
 import type { CliDependencies } from "./types.ts";
-
-// A body that is never read can keep its connection open, which can keep the CLI process
-// alive after it has written its result. Cancel any body the caller will not read.
-export async function discardBody(response: Response): Promise<void> {
-  await response.body?.cancel().catch(() => undefined);
-}
 
 function ownerHeaders(dependencies: CliDependencies): Headers {
   if (dependencies.backend === "native") {
